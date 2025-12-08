@@ -19,18 +19,47 @@ class MainViewModel(private val repo: MovieRepository) : ViewModel() {
     private val _uiState = MutableStateFlow<UiState>(UiState.Loading)
     val uiState: StateFlow<UiState> = _uiState
 
+    private var currentCategory: String = "popular"
+
     init {
-        loadPopular()
+        loadMovies("popular")
     }
 
-    fun loadPopular() {
+    fun loadMovies(category: String) {
+        currentCategory = category
+        _uiState.value = UiState.Loading
+
+        viewModelScope.launch {
+            try {
+                val response = when (category) {
+                    "popular" -> repo.getPopularMovies()
+                    "trending" -> repo.getTrendingMovies()
+                    "top_rated" -> repo.getTopRatedMovies()
+                    else -> repo.getPopularMovies()
+                }
+
+                _uiState.value = UiState.Success(response.results)
+
+            } catch (e: Exception) {
+                _uiState.value = UiState.Error(e.localizedMessage ?: "Unknown error")
+            }
+        }
+    }
+
+    fun search(query: String) {
+        if (query.isBlank()) {
+            // return to selected category
+            loadMovies(currentCategory)
+            return
+        }
+
         _uiState.value = UiState.Loading
         viewModelScope.launch {
             try {
-                val response = repo.getPopularMovies()
+                val response = repo.searchMovies(query)
                 _uiState.value = UiState.Success(response.results)
             } catch (e: Exception) {
-                _uiState.value = UiState.Error(e.localizedMessage ?: "Unknown error")
+                _uiState.value = UiState.Error(e.localizedMessage ?: "Search error")
             }
         }
     }

@@ -15,4 +15,11 @@ interface TMDPApi {
 
     @GET("search/movie")
     suspend fun searchMovies(@Query("query") query: String, @Query("page") page: Int = 1): MovieResponse
+
+    @GET("trending/movie/day")
+    suspend fun getTrendingMovies(): MovieResponse
+
+    @GET("movie/top_rated")
+    suspend fun getTopRatedMovies(@Query("page") page: Int = 1): MovieResponse
+
 }
