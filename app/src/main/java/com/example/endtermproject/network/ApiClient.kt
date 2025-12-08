@@ -12,7 +12,7 @@ object ApiClient {
     private fun authInterceptor(apiKey : String) = Interceptor { chain ->
         val original = chain.request()
         val originalUrl = original.url
-        val url = originalUrl.newBuilder().addQueryParameter("api-key", apiKey).build()
+        val url = originalUrl.newBuilder().addQueryParameter("api_key", apiKey).build()
         val request = original.newBuilder().url(url).build()
         chain.proceed(request)
     }
